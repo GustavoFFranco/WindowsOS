@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chamada e gravação local • WindowsOS</title>
+<style>
+body{background:#101118;color:#f9faff;font:17px/1.6 system-ui;max-width:680px;margin:10vh auto;padding:20px}
+h1{line-height:1.2}small{color:#aaaaff}button{border:0;border-radius:12px;font:inherit;font-weight:600;padding:10px 22px;background:#c0bbff;color:#141226}
+output{display:block;margin:20px 0;white-space:pre-wrap}canvas{border-radius:12px;display:block;margin:12px 0}
+</style>
+<small>WindowsOS · Diagnóstico local</small>
+<h1>Chamada e gravação</h1>
+<p>Dois participantes no mesmo computador. Os sons e o vídeo são gerados aqui. O teste não usa microfone, câmera ou alto-falantes.</p>
+<button id="start">Iniciar teste local</button>
+<output id="status" aria-live="polite"></output>
+<canvas width="320" height="120" hidden></canvas>
+<script>
+const button=document.querySelector('button'), log=msg=>document.querySelector('output').textContent+=msg+'\n';
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const peers=[], sources=[];
+let ctx, timer;
+const tone=hz=>{
+ const out=ctx.createMediaStreamDestination(),osc=ctx.createOscillator();
+ osc.frequency.value=hz; osc.connect(out); osc.start(); sources.push(osc);return out.stream;
+};
+async function packets(peer){
+ let count=0; (await peer.getStats()).forEach(r=>{if(r.type==='inbound-rtp'&&r.kind==='audio')count+=r.packetsReceived});
+ return count;
+}
+async function call(){
+ const [a,b]=[new RTCPeerConnection({iceServers:[]}),new RTCPeerConnection({iceServers:[]})];
+ peers.push(a,b);
+ for(const [src,dst,hz] of [[a,b,330],[b,a,550]]){
+   const stream=tone(hz);src.addTrack(stream.getAudioTracks()[0],stream);
+   src.onicecandidate=async e=>{if(e.candidate){while(!dst.remoteDescription&&dst.signalingState!=='closed')await wait(10);
+      if(dst.remoteDescription&&dst.signalingState!=='closed') await dst.addIceCandidate(e.candidate);}};
+ }
+ await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription);
+ await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription);
+ for(let attempt=0;attempt<100;attempt++){
+   if(await packets(a)>10&&await packets(b)>10)break;
+   await wait(100);
+ }
+ if(!(await packets(a)>10&&await packets(b)>10))throw Error('Sem áudio bidirecional');
+ log('WebRTC conectado. Áudio recebido nas duas pontas.');
+ await new Promise(resolve=>{
+    const end=()=>{clearTimeout(timer);button.hidden=true;button.onclick=null;resolve()};
+    button.textContent='Encerrar chamada';button.hidden=false;button.onclick=end;timer=setTimeout(end,11500);
+ });
+ log('Pacotes de áudio recebidos por participante: '+await packets(a)+' e '+await packets(b));
+ peers.forEach(p=>p.close());
+}
+async function record(video){
+ const stream=tone(440);
+ let drawing;
+ if(video){
+   const cv=document.querySelector('canvas'), g=cv.getContext('2d');cv.hidden=false;
+   drawing=setInterval(()=>{g.fillStyle='#2a2555';g.fillRect(0,0,320,120);g.fillStyle='#c1a8ff';
+     g.fillRect(10+(Date.now()/8)%290,25,10,70)},60);
+   stream.addTrack(cv.captureStream(15).getVideoTracks()[0]);
+ }
+ const chunks=[],rec=new MediaRecorder(stream);
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise((resolve,reject)=>{rec.onstop=resolve;rec.onerror=reject});
+ rec.onstart=()=>{
+   log(video?'Gravando vídeo e áudio gerados.':'Gravando tom de 440 Hz.');
+   button.textContent='Parar gravação';button.hidden=false;
+   button.onclick=()=>{clearTimeout(timer);button.hidden=true;button.onclick=null;rec.stop()};timer=setTimeout(button.onclick,9200);
+ };
+ rec.start(500);await done;clearInterval(drawing);
+ const blob=new Blob(chunks,{type:rec.mimeType});stream.getTracks().forEach(t=>t.stop());
+ if(blob.size<1000)throw Error('Gravação curta');
+ if(video){
+   const v=document.createElement('video'),url=URL.createObjectURL(blob);
+   v.muted=true;await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no;v.src=url});
+   if(!v.videoWidth)throw Error('Quadro ausente');URL.revokeObjectURL(url);
+   log('Vídeo decodificado '+v.videoWidth+' × '+v.videoHeight+' · '+blob.size+' bytes');
+ }else{
+   const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+   const samples=audio.getChannelData(0);
+   if(!samples.some(v=>Math.abs(v)>0.05))throw Error('Silêncio');
+   log('Áudio decodificado '+audio.duration.toFixed(2)+' s · '+blob.size+' bytes');
+ }
+}
+button.onclick=async()=>{
+ button.hidden=true;ctx=new AudioContext();
+ try{
+   await ctx.resume();await call();await wait(3500);await record(false);await wait(3500);await record(true);
+   log('Teste concluído. Dados mantidos apenas na memória desta aba.');
+ }catch(e){log('Erro: '+e)}
+ finally{peers.forEach(p=>p.close());sources.forEach(s=>s.stop());await ctx.close();button.hidden=true;}
+};
+</script>

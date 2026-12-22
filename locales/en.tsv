@@ -1,0 +1,313 @@
+Ligado	On
+Desligado	Off
+Conectando…	Connecting…
+Desconectando…	Disconnecting…
+Conectado	Connected
+Sem conexão	No connection
+Não conectado	Not connected
+Protegida	Secured
+Aberta	Open
+Salva	Saved
+Falha ao conectar	Failed to connect
+Senha incorreta	Incorrect password
+Use as Configurações de rede	Use Network settings
+Desconectar	Disconnect
+Senha	Password
+Conectar	Connect
+Rede	Network
+Ethernet	Ethernet
+Wi‑Fi	Wi‑Fi
+Redes disponíveis	Available networks
+Procurando redes…	Searching for networks…
+Nenhuma rede encontrada.	No networks found.
+Configurações de rede	Network settings
+Bluetooth	Bluetooth
+O Bluetooth está desligado.	Bluetooth is off.
+Dispositivos	Devices
+Carregando…	Loading…
+Nenhum dispositivo pareado.	No paired devices.
+Não suportado	Not supported
+Dispositivo Bluetooth	Bluetooth device
+Configurações de Bluetooth	Bluetooth settings
+Modo Escuro	Dark Mode
+Energia	Power
+Desligar, reiniciar…	Shut down, restart…
+Tela	Display
+Som	Sound
+Central de Controle	Control Center
+Dispositivo de áudio	Audio device
+Saída	Output
+Nenhum dispositivo de saída.	No output devices.
+Aplicativos	Apps
+resultado	result
+resultados	results
+Abrir	Open
+Fechar	Close
+Bloquear	Lock
+Suspender	Sleep
+Sair	Sign out
+Reiniciar	Restart
+Desligar	Shut down
+Downloads	Downloads
+A pasta está vazia.	The folder is empty.
+Abrir no Explorador	Open in Explorer
+Ícones na barra	Menu bar icons
+Bandeja	Tray
+Ícone	Icon
+Nenhum ícone oculto. Escolha na engrenagem quais saem da barra.	No hidden icons. Use the gear to choose which ones leave the bar.
+Desafixar do dock	Unpin from dock
+Fixar no dock	Pin to dock
+Fechar janela	Close window
+Nova janela	New window
+Executar como administrador	Run as administrator
+Abrir local do arquivo	Open file location
+Mais opções…	More options…
+Sair do WindowsOS	Quit WindowsOS
+Esvaziar Lixeira	Empty Recycle Bin
+Gerenciador de tarefas	Task Manager
+domingo	Sunday
+segunda-feira	Monday
+terça-feira	Tuesday
+quarta-feira	Wednesday
+quinta-feira	Thursday
+sexta-feira	Friday
+sábado	Saturday
+dom	Sun
+seg	Mon
+ter	Tue
+qua	Wed
+qui	Thu
+sex	Fri
+sáb	Sat
+janeiro	January
+fevereiro	February
+março	March
+abril	April
+maio	May
+junho	June
+julho	July
+agosto	August
+setembro	September
+outubro	October
+novembro	November
+dezembro	December
+Configurações…	Settings…
+Configurações do WindowsOS	WindowsOS Settings
+Animações	Animations
+Animação ao minimizar janelas	Minimize window animation
+Efeito	Effect
+Gênio	Genie
+Escala	Scale
+Dock	Dock
+Barra do topo	Top bar
+Geral	General
+Tamanho dos ícones	Icon size
+Ampliação ao passar o mouse	Magnify on hover
+Tamanho da ampliação	Magnification size
+Ocultar automaticamente	Auto-hide
+Mostrar Downloads e Lixeira	Show Downloads and Recycle Bin
+Iniciar com o Windows	Start with Windows
+Sobre	About
+Versão	Version
+Repositório	Repository
+CPU e RAM	CPU and RAM
+Relógio	Clock
+Central	Control
+Esquerda	Left
+Centro	Center
+Direita	Right
+Formato de 24 horas	24-hour format
+Mostrar segundos	Show seconds
+Mostrar a data	Show date
+Mostrar em todos os monitores	Show on all displays
+Mostrar Dock em todos os monitores	Show Dock on all displays
+Desempenho	Performance
+Recursos	Resources
+Temperaturas	Temperatures
+Memória	Memory
+Em uso	In use
+Abrir Gerenciador de Tarefas	Open Task Manager
+Sem sensor	No sensor
+Normal	Normal
+Quente	Hot
+Muito quente	Very hot
+Uso do Claude	Claude usage
+Semanal	Weekly
+Sessão (5 h)	Session (5 h)
+Reinicia em	Resets in
+Limites	Limits
+Tokens por dia	Tokens by day
+Tokens por modelo	Tokens by model
+Hoje	Today
+Dom	Sun
+Seg	Mon
+Ter	Tue
+Qua	Wed
+Qui	Thu
+Sex	Fri
+Sáb	Sat
+Abrir uso no claude.ai	Open usage on claude.ai
+Entre no Claude Code para ver o uso.	Sign in to Claude Code to see usage.
+Login vencido: abra o Claude Code para renovar.	Login expired: open Claude Code to renew it.
+Sem conexão com o Claude.	Can't reach Claude.
+O Claude não respondeu agora.	Claude didn't respond right now.
+Uso do Codex	Codex usage
+Mostrar área de trabalho	Show desktop
+Área de trabalho	Desktop
+Idioma do teclado	Keyboard language
+Teclado	Keyboard
+Abrir uso no chatgpt.com	Open usage on chatgpt.com
+Entre no Codex para ver o uso.	Sign in to Codex to see usage.
+Login vencido: abra o Codex para renovar.	Login expired: open Codex to renew it.
+Sem conexão com o Codex.	Can't reach Codex.
+O Codex não respondeu agora.	Codex didn't respond right now.
+Tecla Windows abre o lançador	Windows key opens the launcher
+Melhor resultado	Top hit
+Calculadora	Calculator
+Configurações	Settings
+Ações	Actions
+Documentos	Documents
+Buscar nos arquivos	Search files
+Bluetooth e dispositivos	Bluetooth & devices
+Plano de fundo	Background
+Cores	Colors
+Notificações	Notifications
+Não incomodar	Do not disturb
+Energia e bateria	Power & battery
+Armazenamento	Storage
+Aplicativos instalados	Installed apps
+Aplicativos padrão	Default apps
+Aplicativos de inicialização	Startup apps
+Suas informações	Your info
+Data e hora	Date & time
+Idioma e região	Language & region
+Teclado	Keyboard
+Impressoras e scanners	Printers & scanners
+Privacidade e segurança	Privacy & security
+Rede e internet	Network & internet
+Acessibilidade	Accessibility
+Apps, configurações, arquivos ou cálculos	Apps, settings, files or math
+Enter abre	Enter to open
+Enter copia	Enter to copy
+Enter executa	Enter to run
+Enter busca	Enter to search
+Tab completa	Tab to complete
+Atualizar o WindowsOS	Update WindowsOS
+Procurar atualizações automaticamente	Check for updates automatically
+Atualizações	Updates
+Procurar agora	Check now
+Procurando…	Checking…
+Você tem a versão mais recente	You're on the latest version
+Nova versão disponível	New version available
+Instalar	Install
+Atualizando…	Updating…
+Não foi possível atualizar	Couldn't update
+Baixar manualmente	Download manually
+Lixeira	Recycle Bin
+Lançador	Launcher
+Mostrar Downloads	Show Downloads
+Mostrar Lixeira	Show Recycle Bin
+Modo barra de tarefas	Taskbar mode
+Mostrar barra superior	Show menu bar
+Desligar economiza memória e CPU	Turning it off saves memory and CPU
+Sem ela, os ícones da bandeja do sistema ficam ocultos	Without it, system tray icons are hidden
+Relógio em 24 horas	24-hour clock
+Aparência	Appearance
+Arredondamento dos cantos	Corner radius
+Opacidade do fundo	Background opacity
+Espaço entre os ícones e a borda	Padding around icons
+Espaço entre os ícones	Space between icons
+Distância da borda da tela	Distance from screen edge
+Dock sempre à vista; janelas maximizadas param acima dele	Dock always visible; maximized windows stop above it
+Fixados da barra de tarefas do Windows	Windows taskbar pins
+Importar	Import
+Adicionar separador depois	Add separator after
+Remover separador depois	Remove separator after
+Bateria e energia	Battery & power
+Conectado na tomada	Plugged in
+Usando a bateria	On battery
+Plano de fundo animado	Animated wallpaper
+Muda com o horário do dia	Changes with the time of day
+Pausar na bateria	Pause on battery
+Ondas	Waves
+Aurora	Aurora
+Seda	Silk
+Um desenho novo a cada 4 horas. Para quando uma janela cobre a tela.	A new design every 4 hours. Pauses when a window covers the screen.
+Admin	Admin
+Mouse Bluetooth	Bluetooth mouse
+Fones Bluetooth	Bluetooth headphones
+Teclado Bluetooth	Bluetooth keyboard
+Outros dispositivos Bluetooth	Other Bluetooth devices
+Mouse	Mouse
+Fones de ouvido	Headphones
+Dispositivo genérico	Generic device
+Bluetooth clássico e LE	Bluetooth Classic and LE
+Bluetooth clássico	Bluetooth Classic
+Bluetooth LE	Bluetooth LE
+Bateria do dispositivo	Device battery
+Não informada	Unavailable
+Em carregamento	Charging
+Não está carregando	Not charging
+Carregamento não informado	Charging status unavailable
+Trocar ícone	Change icon
+Ícone automático	Automatic icon
+Ícone do WindowsOS	WindowsOS icon
+Aplicativo ativo	Active app
+App ativo	Active app
+Pastas	Folders
+Explorador	File Explorer
+Adicionar pasta	Add folder
+Gerenciar pastas	Manage folders
+Adicione pastas nas Configurações.	Add folders in Settings.
+Não foi possível abrir a pasta.	Could not open the folder.
+Formato da data	Date format
+Compacto	Compact
+Abreviado	Abbreviated
+Estilo da barra	Bar style
+Atual	Current
+Translúcido	Translucent
+Ícones do sistema	System icons
+Contorno	Outline
+Módulos	Modules
+Aparência do Dock	Dock appearance
+Atalhos de pastas	Folder shortcuts
+Ícones em preto e branco	Black and white icons
+Mouse (Bluetooth ou USB)	Mouse (Bluetooth or USB)
+Interface de mouse ativa	Mouse interface active
+Arquivo e Editar	File and Edit
+Arquivo	File
+Editar	Edit
+Novo	New
+Abrir…	Open…
+Salvar	Save
+Desfazer	Undo
+Recortar	Cut
+Copiar	Copy
+Colar	Paste
+Selecionar tudo	Select all
+Ilha dinâmica	Dynamic island
+Mídia	Media
+Prateleira	Shelf
+Abra um aplicativo de música ou vídeo.	Open a music or video app.
+Solte arquivos aqui ou cole arquivos, textos e links.	Drop files here or paste files, text, and links.
+Colar na prateleira	Paste onto the shelf
+Digite texto ou link e pressione Enter	Type text or a link and press Enter
+Botão direito para copiar	Right-click to copy
+Não foi possível salvar a prateleira.	Could not save the shelf.
+A prateleira está cheia.	The shelf is full.
+Nenhum item novo para adicionar.	No new items to add.
+Item indisponível.	Item unavailable.
+Copiado.	Copied.
+Área de transferência indisponível.	Clipboard unavailable.
+Início	Home
+Abrir calendário	Open calendar
+Nada em reprodução	Nothing playing
+Comportamento	Behavior
+Atalhos do Dock	Dock shortcuts
+Posição e visibilidade dos módulos	Module position and visibility
+Abrir ao passar o mouse	Open on hover
+Você também pode abrir com um clique	You can also open it with a click
+A barra superior está desligada	The top bar is off
+Barra superior	Top bar
+Abrir painel	Open panel
+Solte arquivos aqui	Drop files here

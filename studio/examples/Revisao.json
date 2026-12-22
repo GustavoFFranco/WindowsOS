@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "title": "Revisão do dia",
+  "type": "lista",
+  "color": "Verde",
+  "size": "Médio",
+  "items": [
+    "Retomar a última anotação",
+    "Ler o capítulo",
+    "Explicar o assunto sem consultar",
+    "Rever as dúvidas"
+  ]
+}

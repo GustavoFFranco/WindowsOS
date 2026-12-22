@@ -1,0 +1,162 @@
+/* Study space and its independent desktop clock */
+:focus-visible{outline:2px solid #b6a5ff;outline-offset:3px}
+main.study{padding:clamp(20px,4vh,44px) clamp(20px,4vw,54px) 32px}
+.study>*{max-width:976px;margin-inline:auto}
+.study>.row{margin-bottom:22px}
+.study h1,.study #profile{margin:0}
+.study #profile{background:#1b1e28;padding:8px 12px}
+.focus-space{--lavender:#c2b6ff;--line:#333644;--muted:#b1b6c6}
+.focus-hero{display:grid;grid-template-columns:minmax(305px,1fr) 1.08fr;align-items:center;gap:32px;padding:30px 34px 30px 20px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(ellipse 55% 130% at 22% 50%,#29263e,transparent),#191c26;margin:0}
+.focus-button,.daily>div,.focus-space summary,.session-controls,.tile-heading,.tile-clock,.tile-shortcuts{display:flex;align-items:center;gap:9px}
+.focus-button{justify-content:center;white-space:nowrap;min-width:0}
+.focus-button svg,.focus-space summary svg{flex:none}
+.focus-button span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.focus-button:hover,.segment button:hover{filter:brightness(1.1)}
+.session{display:grid;justify-items:center;gap:23px;min-width:0}
+.dial{height:clamp(190px,27vh,244px);aspect-ratio:1;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:radial-gradient(circle,#19192b 25%,transparent 69%)}
+.dial svg{position:absolute;inset:0;height:100%;width:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke:#ffffff14;stroke-width:5}
+#arc{stroke:var(--lavender);stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset .65s linear}
+.resting #arc{stroke:#7cdcc9}
+.paused #arc{stroke:#edc694}
+#time{font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1.06;font-weight:600}
+.dial #time{font-size:clamp(39px,6vh,56px)}
+.dial #status{color:#d2caff;font-weight:600;font-size:14px}
+#finish{color:var(--muted);font-size:13px}
+.session-controls{justify-content:center;gap:7px;flex-wrap:wrap}
+.session-controls button{background:#ffffff0c;border-color:#ffffff12;padding:10px 13px}
+.session-controls .primary{background:#c4b4ff;color:#171329}
+.session-controls .end{color:#efc5cf}
+.session-settings{min-width:0}
+.session-settings>label,#duration>label{color:#edf0fb;font-size:14px;font-weight:600}
+.session-settings input#task{background:#12151c;padding:11px 13px;margin:9px 0 20px}
+.segment{display:flex;gap:3px;align-items:stretch;border-radius:12px;padding:4px;background:#101219;margin:9px 0 0}
+.segment button,.custom-time{flex:1 1 0;background:transparent;color:#bfc4d3;padding:8px 2px;font-weight:500;font-size:13px;text-align:center;border:1px solid transparent;border-radius:8px}
+.segment button[aria-pressed=true],.custom-time.chosen,.custom-time:focus-within{background:#36324f;color:#e5dfff;border-color:#514b72}
+.segment button:disabled{opacity:.6;cursor:default}
+.custom-time{display:flex;align-items:center;justify-content:center;padding:0;gap:2px}
+.custom-time input#focus{appearance:textfield;font:inherit;color:inherit;background:transparent;border:0;padding:0;text-align:center;width:32px;margin:0;border-bottom:1px dotted #c1b2f0;border-radius:0}
+.custom-time input::-webkit-inner-spin-button{appearance:none}
+.custom-time input#focus:placeholder-shown{width:100%;border:0;height:100%}
+.custom-time input#focus::placeholder{color:#c9c4e6}
+.custom-time input:placeholder-shown+span{display:none}
+#duration{margin-bottom:20px}
+#effect{margin:9px 0 12px;min-height:40px;color:var(--muted);font-size:13px}
+.system-focus,.daily,.preference-line{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.focus-space button.link{font-size:13px;font-weight:500;padding:4px;color:var(--lavender)}
+.daily{margin:12px 4px 24px;color:var(--muted);font-size:13px}
+.shortcuts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.shortcuts button{background:#1c202a;color:#eaeaf4;font-weight:500;max-width:175px;border-color:#303442}
+.shortcuts svg,.focus-space summary svg{color:#c5baff}
+.shortcuts button:first-child svg{color:#89daab}
+.shortcuts .user-app{max-width:140px}
+.focus-space details{border-top:1px solid #2c303b;padding-bottom:0}
+.focus-space details[open]{padding-bottom:18px}
+.focus-space summary{cursor:pointer;list-style:none;padding:15px 4px;color:#e2e4ee;font-weight:500}
+.focus-space summary:after{content:"";width:7px;height:7px;flex:none;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg);margin:0 6px 3px auto}
+.focus-space details[open] summary:after{transform:rotate(225deg)}
+#last-note{font-size:13px;color:var(--muted);max-width:60%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:400;margin-left:8px}
+details[open] #last-note{display:none}
+.preference-line{align-items:flex-end;justify-content:flex-start}
+.preference-line>label:nth-child(2){flex:1 1 180px}
+.preference-line button{margin-bottom:12px}
+.mini .card:has(.focus-tile){background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 44%,#171a25),#191c26 93%);padding:10px 14px;display:grid}
+.focus-tile{display:flex;flex-direction:column;gap:8px;justify-content:space-between;min-width:0}
+.tile-heading,.tile-clock,.tile-shortcuts{justify-content:space-between}
+.tile-heading #status,#tile-task{color:#dcdcea;font-size:13px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.tile-heading button,.tile-shortcuts button{background:none;color:#e3dfff;padding:3px 5px;font-weight:500}
+.tile-heading button{flex:none}
+.tile-heading button span{display:none}
+.tile-clock #time{font-size:clamp(30px,12vw,48px)}
+#tile-level{border-color:#ffffff24;width:auto;margin:0;font-size:12px;padding:5px;background:#262637}
+#progress{appearance:none;border:0;width:100%;height:4px}
+#progress::-webkit-progress-bar{background:#ffffff26;border-radius:2px}
+#progress::-webkit-progress-value{background:#c4b4ff;border-radius:2px}
+.focus-tile .session-controls{flex-wrap:nowrap;gap:5px}
+.focus-tile .session-controls button{padding:7px 8px;flex:1 0 auto;gap:4px;font-size:13px}
+.tile-shortcuts button{gap:6px;font-size:12px}
+@media(max-width:960px){
+ .focus-hero{grid-template-columns:minmax(250px,1fr) 1fr;gap:20px;padding:22px 20px}
+ .session-controls button{padding:9px 10px;font-size:13px}
+ .session-controls button.end span{display:none}
+ .study .segment button,.custom-time{font-size:12px}
+}
+@media(max-width:825px){
+ .focus-hero{grid-template-columns:1fr;background:linear-gradient(155deg,#27243b,#191c26 62%)}
+ .session{display:flex;gap:12px;justify-content:space-evenly}
+ .session .session-controls{flex-direction:column;align-items:stretch}
+ .session .end span{display:block}
+ .dial{height:176px}
+ .dial #time{font-size:39px}
+ #effect{min-height:20px}
+}
+@media(max-width:620px){
+ body:not(.mini){grid-template-columns:128px 1fr}
+ aside{padding-inline:6px}
+ .study>.row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .study h1{font-size:24px}
+ .session{flex-wrap:wrap}
+ .session-controls{flex-direction:row!important}
+ .study #profile{max-width:100%}
+}
+@media(max-height:200px){.focus-tile #tile-task{display:none}.focus-tile{gap:5px}}
+@media(max-width:300px){.focus-tile .session-controls button{padding:6px 4px;font-size:12px}.focus-tile .session-controls svg{display:none}.focus-tile .tile-shortcuts button{font-size:11px;padding:2px}.tile-shortcuts svg{width:14px}}
+@media(max-height:150px){.tile-shortcuts{display:none}.mini .card:has(.focus-tile){padding:5px 8px}.focus-tile{gap:3px}.tile-heading button{padding:0 3px}.tile-clock #time{font-size:27px}.focus-tile .session-controls button{padding-block:5px}}
+.focus-tile .session-controls .end svg{display:block}
+.focus-tile .session-controls .end{flex:0 0 36px}
+.focus-tile .session-controls .end span{display:none}
+.focus-tile .session-controls button{min-height:28px}
+@media(max-width:230px){
+ .focus-tile .session-controls button{font-size:11px;padding:4px 5px}
+ .focus-tile .session-controls .end{flex-basis:29px}
+ .tile-heading,.tile-clock{gap:3px}
+ #tile-level{font-size:11px;padding:4px 1px;max-width:56%}
+ .tile-clock #time{font-size:23px}
+ .focus-tile .tile-shortcuts button{gap:3px}
+}
+@media(max-height:105px){
+ .mini .card:has(.focus-tile){padding:4px 6px}
+ .focus-tile{gap:2px}
+ .focus-tile .tile-heading{height:16px}
+ .tile-heading #status{font-size:11px}
+ .focus-tile .session-controls button{padding-block:3px;min-height:25px}
+ .tile-clock #time{font-size:22px}
+}
+@media(max-width:620px) and (min-width:505px){
+ .study>.row{display:flex;gap:8px}
+ .study #profile{width:140px!important}
+ .session{flex-wrap:nowrap}
+ .session .session-controls{flex-direction:column!important}
+ .session .session-controls button{font-size:12px;padding:7px}
+ .dial{height:150px}
+ .dial #time{font-size:33px}
+ .dial #status,#finish{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+
+/* The panel theme belongs to the study profile. Tiles keep their chosen color. */
+body.light-focus{background:#f6f7fb;color:#191c29;color-scheme:light}
+.light-focus aside{background:#ebeef6;border-color:#dbe0ec}
+.light-focus .focus-space{--lavender:#6048ba;--muted:#525d73;--line:#dce0eb}
+.light-focus :is(small,label,.hint,aside button){color:#535d74}
+.light-focus :is(button,input,textarea,select),.light-focus .study #profile,.light-focus .session-settings input#task,.light-focus .session-controls button:not(.primary),.light-focus .shortcuts button{color:#252b40;background:#fff;border-color:#cfd5e3}
+.light-focus aside button,.light-focus button.link{background:transparent;border-color:transparent}
+.light-focus button.link,.light-focus .dial #status{color:#5940ac}
+.light-focus :is(button.active,button.primary){background:#5e47b8;color:white;border-color:transparent}
+.light-focus button:hover{border-color:#806cca;filter:none}
+.light-focus .focus-hero{background:radial-gradient(ellipse 58% 150% at 22% 50%,#efecff,transparent),white}
+.light-focus .dial{background:none}
+.light-focus .dial circle{stroke:#dfdbf3}
+.light-focus .resting #arc{stroke:#127f71}
+.light-focus .paused #arc{stroke:#ad650a}
+.light-focus .session-controls button.end:not(.primary){color:#9d3547}
+.light-focus .session-controls button.primary{background:#5e47b8;color:white;border-color:transparent}
+.light-focus .segment{background:#edf0f6}
+.light-focus .segment button,.light-focus .custom-time{background:transparent;border-color:transparent;color:#454d63}
+.light-focus .segment button[aria-pressed=true],.light-focus .custom-time:is(.chosen,:focus-within){color:#5034ad;background:#fff;border-color:#cfc7ee}
+.light-focus .custom-time input#focus::placeholder{color:#454d63}
+.light-focus .focus-space summary{color:#262c3c}
+.light-focus .focus-space details{border-color:#dce0eb}
+.light-focus :is(.shortcuts svg,.focus-space summary svg){color:#624bad}
+.light-focus .shortcuts button:first-child svg{color:#177449}
+.light-focus :focus-visible{outline-color:#6048ba}

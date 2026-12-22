@@ -1,0 +1,340 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<style>
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#535b70 transparent}
+[hidden]{display:none!important}html,body{overflow:hidden}aside{overflow:auto;min-height:0}main{min-height:0;min-width:0}body:not(.mini){grid-template-rows:minmax(0,1fr)}
+body{background:#11131a;color:#f5f6fb;margin:0;font:14px 'Segoe UI',sans-serif;color-scheme:dark}body:not(.mini){display:grid;grid-template-columns:180px 1fr;height:100vh}
+aside{background:#191c25;padding:26px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #303342}
+.logo{font-size:18px;font-weight:700;letter-spacing:-.5px;padding:0 10px 15px}small,.hint{color:#adb5ca;font-size:13px;line-height:1.5}aside small{margin:12px 12px 3px}main{overflow:auto;padding:30px clamp(16px,4vw,48px)}
+h1{font-size:28px;letter-spacing:-.8px;margin:0 0 20px}h2{font-size:17px;margin:0 0 14px}p{line-height:1.55;margin:8px 0 14px;overflow-wrap:anywhere}b{overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit;background:#12151d;border:1px solid #393e50;border-radius:10px;padding:10px 12px;min-width:0}
+button{cursor:pointer;background:#2a3040;border:1px solid transparent;font-weight:600}button:hover{filter:brightness(1.23);border-color:#828ca7}button.active,.primary{color:#171329;background:#c4b4ff}aside button{text-align:left;background:transparent;color:#bbc1d0}
+input,textarea,select{width:100%;margin:6px 0 12px}textarea{resize:vertical}input:focus,textarea:focus,select:focus{outline:2px solid #9e8aff}
+label{display:block;color:#c2c9db;font-size:13px}label>input,label>textarea,label>select{color:white;font-size:14px}
+section,.card{background:#1d212d;border-radius:18px;border:1px solid #323746;padding:19px;margin:0 0 14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{max-width:100%}.row>*:first-child:not(button){flex:1;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two section{margin-bottom:14px}
+.hero{background:linear-gradient(120deg,#332d55,#21253c);border-color:#504772}.clock{font-size:48px;letter-spacing:-1px;font-weight:650;font-variant-numeric:tabular-nums;margin:4px 0 17px}
+.item{border-top:1px solid #35394a;padding:10px 0;overflow-wrap:anywhere}.item button{padding:7px 10px}.link{color:#b7c9ff;background:transparent}.red{color:#ffb3b8}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#fcfcff;color:#181e2b;border-radius:12px;padding:12px 18px;box-shadow:0 5px 30px #0007;max-width:90%;z-index:5}#toast:empty{display:none}
+.mini main{padding:0;height:100vh}.mini aside{display:none}.mini .card{border:0;border-radius:0;min-height:100%;margin:0}.card{background:linear-gradient(135deg,var(--accent),#171b26);padding:14px 18px}.card .clock{font-size:32px;margin:0 0 8px}.card button{padding:7px 10px}.card h2{margin-bottom:6px}.card label{color:white;padding:5px;cursor:pointer}.card input{width:auto;margin:0 8px 0 0}.card p{white-space:pre-wrap}.mini button{font-size:13px}.mini .card{padding:10px 14px}input[type=number]{width:90px}.two>*{min-width:0}
+@media(max-height:640px){aside{padding:15px 10px;gap:3px}.logo{padding-bottom:8px}aside small{margin:7px 10px 1px}aside button{padding:8px 9px}}
+@media(max-width:730px){.two{grid-template-columns:1fr}body:not(.mini){grid-template-columns:153px 1fr}main{padding:20px}}
+/* focus.css */
+/* library.css */
+/* gallery.css */
+</style><aside></aside><main></main><div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),main=$('main'),bridge=window.chrome.webview;
+const send=(op,m={})=>bridge.postMessage({op,...m}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;function toast(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',5200)}
+const uid=()=>Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+const profile=name=>({id:uid(),name,task:'',note:'',focus:25,rest:5,level:1,playlist:'',links:[],root:'',book:'',section:''});
+let db={profiles:[{...profile('Meus estudos'),id:'default'}],active:0,widgets:[]},tab='study',books=[],sections=[],filter='',timer={},mini=null,editing=null;
+const p=()=>db.profiles[db.active],value=id=>$('#'+id).value.trim(),save=()=>send('save',{data:db,pinned:db.widgets.some(w=>w.pin)||hasCatalog()||!!db.desk?.items?.length});
+const palette={Violeta:'#493b78',Azul:'#1f5188',Verde:'#146455',Grafite:'#363d4e',Vinho:'#75344f'};
+const types={foco:'Cronômetro de estudo',lista:'Lista interativa',texto:'Lembrete',atalho:'Atalho para site',opera:'Abrir no Opera GX',site:'Site incorporado',relogio:'Relógio'};
+const opt=(list,current)=>Object.entries(list).map(([v,t])=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(t)}</option>`).join('');
+const btn=(action,text,cls='')=>`<button data-a="${esc(action)}" class="${cls}">${esc(text)}</button>`;
+const field=(id,name,v='',type='text',max=200)=>`<label>${esc(name)}<input id="${id}" type="${type}" maxlength="${max}" value="${esc(v)}"></label>`;
+const select=(id,name,list,current)=>`<label>${name}<select id="${id}">${opt(list,current)}</select></label>`;
+function https(s){if(!/^https:\/\/[^/]/i.test(s)||/[\s\\]/.test(s)||s.length>2048)throw Error('Informe um endereço HTTPS válido.');let u=new URL(s);if(u.username||u.password)throw Error('Remova as credenciais do link.');return u.href}
+function spec(v){
+ if(!v||v.version!==1||!Object.hasOwn(types,v.type)||typeof v.type!=='string'||Object.keys(v).some(k=>!['version','type','title','text','url','items','color','size'].includes(k)))throw Error('Formato inválido. Use o modelo do WindowsOS, versão 1.');
+ const str=(s,n)=>{if(typeof s!=='string'||s.length>n||!s.trim())throw Error('Confira os campos e o tamanho do texto.');return s.trim()};
+ let w={version:1,type:v.type,title:str(v.title,55),color:v.color||'Violeta',size:v.size||'Médio'};
+ if(typeof w.color!=='string'||!Object.hasOwn(palette,w.color)||!['Pequeno','Médio','Grande'].includes(w.size))throw Error('Cor ou tamanho inválido.');
+ if(v.type==='lista'){if(!Array.isArray(v.items)||!v.items.length||v.items.length>30)throw Error('Escolha entre 1 e 30 itens.');w.items=v.items.map(s=>str(s,120))}
+ if(v.text)w.text=str(v.text,1200);
+ if(v.type==='site'||v.type==='atalho'||v.type==='opera')w.url=https(str(v.url,2048));
+ else if(v.url)throw Error('Use links apenas nos cartões de site ou atalho.');
+ return w
+}
+function portable(w){return spec(Object.fromEntries(['version','type','title','text','url','items','color','size'].filter(k=>w[k]!=null).map(k=>[k,w[k]])))}
+// Keep configurations, but mount only one focus tile for the current desktop.
+const mounted=new Map();
+function focusCard(){
+ return db.widgets.find(w=>w.type==='foco'&&w.pin&&w.profile===p().id)||
+        db.widgets.find(w=>w.type==='foco'&&w.pin&&!w.profile);
+}
+function allowed(w){
+ return w.type==='foco'?w===focusCard():w.pin&&(!w.profile||w.profile===p().id);
+}
+function setPinned(w,on,prior=w){
+ const replaces=x=>w.type==='foco'&&x.type==='foco'&&(x.profile||'')===(w.profile||'');
+ if(on&&db.widgets.filter(x=>x!==prior&&x.pin&&!replaces(x)).length>=24)throw Error('Desafixe um dos 24 cartões antes de continuar.');
+ if(on)for(const x of db.widgets)if(replaces(x))x.pin=false;
+ w.pin=on;
+}
+function pins(){
+ if(childApp())return;
+ const active=new Map(db.widgets.filter(allowed).map(w=>[w.id,w]));
+ for(const id of mounted.keys())if(!active.has(id)){send('remove',{id});mounted.delete(id)}
+ for(const [id,w] of active){
+  // Moving a tile or checking an item already updates its live window.
+  const spec=portable(w),signature=JSON.stringify(spec);
+  if(mounted.get(id)===signature)continue;
+  const [width,height]=({Pequeno:[255,190],Médio:[340,254],Grande:[496,382]})[w.size];
+  send('pin',{id,spec:{...spec,w:width,h:height,...w.bounds,done:w.done||[]}});
+  mounted.set(id,signature);
+ }
+}
+function normalizeFocusPins(){
+ const seen=new Set();let changed=false;
+ for(const w of db.widgets){
+  if(w.type!=='foco'||!w.pin)continue;
+  const scope=w.profile||'';
+  if(seen.has(scope)){w.pin=false;changed=true}
+  seen.add(scope);
+ }
+ return changed;
+}
+/* focus.js */
+/* library.js */
+/* gallery.js */
+function tile(w,preview=false){
+ const t=esc(w.text),txt=t?`<p>${t}</p>`:'';
+ const body=()=>{switch(w.type){
+ case 'lista':return txt+w.items.map((s,i)=>`<label><input type="checkbox" data-check="${i}" ${w.done?.includes(i)?'checked':''} ${preview?'disabled':''}>${esc(s)}</label>`).join('');
+ case 'site':case 'atalho':case 'opera':return txt+`<p>${esc(w.url)}</p>`+(preview?'':btn('link',w.type==='opera'?'Abrir no Opera GX':'Abrir no navegador'));
+ case 'relogio':return '<div class="clock" id="watch">'+new Date().toLocaleTimeString('pt-BR')+'</div>'+txt;
+ case 'foco':return preview?'<div class="clock">'+String(p().focus).padStart(2,'0')+':00</div>'+levels[p().level??1]+' · Iniciar foco':focusTile();
+ default:return txt
+ }};
+ return `<div class="card" style="--accent:${palette[w.color]}">${preview?'<h2>'+esc(w.title)+'</h2>':''}${body()}</div>`
+}
+const nav={library:'Biblioteca',drafts:'Rascunhos',study:'Sessão',apps:'Aplicativos',books:'NoteCraft',links:'Prateleira',widgets:'Galeria',mine:'Personalizados',create:'Criar e importar'};
+function openArea(page){
+ editing=null;draw(['library','drafts','widgets','study'].includes(page)?page:role);
+}
+function draw(to=tab){
+ tab=to;filter='';main.classList.toggle('catalog',inCatalog());main.classList.toggle('study',tab==='study');focusTheme();
+ $('aside').innerHTML=appNav();
+ const a=p();
+ const heading=tab==='study'?'Modo Foco':nav[tab];
+ let control='';
+ if(inCatalog())control=`<select aria-label="Tema dos arquivos" id="catalogTheme">${opt({dark:'Escuro',light:'Claro',system:'Do sistema'},db.catalog.theme)}</select>`;
+ else if(!['widgets','mine','create'].includes(tab))control=`<select aria-label="Perfil de estudo" id="profile" style="width:180px">${opt(db.profiles.map(x=>x.name),String(db.active))}</select>`;
+ let h=`<div class="row"><h1>${heading}</h1>${control}</div>`;
+ if(tab==='study'){
+ h+=studyScreen(a);
+ }else if(tab==='apps'){
+ h+=`<section><h2>Aplicativos deste perfil</h2><p>Escolha aplicativos ou atalhos para abrir durante os estudos. Os outros perfis mantêm suas próprias escolhas.</p>${btn('choose-app','＋ Adicionar aplicativos','primary')}</section>`;
+ h+=(a.apps||[]).map((app,i)=>`<section class="row"><div><h2>${esc(app.name)}</h2><small>${esc(app.path)}</small></div>${btn('open-app:'+i,'Abrir','primary')}${btn('remove-app:'+i,'Remover','red')}</section>`).join('')||'<p class="hint">Nenhum aplicativo adicionado. Você pode selecionar arquivos .exe ou atalhos .lnk.</p>';
+ }else if(tab==='books'){
+ h+=`<section><h2>1 · Biblioteca do NoteCraft</h2><p>${esc(a.root||'Escolha a pasta que contém os cadernos. Uma pasta vazia também serve.')}</p><div class="row">${btn('folder','Escolher pasta')}${btn('cli','Localizar NoteCraft')}${btn('launch','Abrir NoteCraft')}</div></section>
+ <div class="two"><section><h2>2 · Caderno</h2><select aria-label="Caderno" id="book"></select>${field('bookname','Novo caderno','','text',70)}${btn('bookCreate','Criar caderno')}</section>
+ <section><h2>3 · Seção</h2><select aria-label="Seção" id="section"></select>${field('sectionname','Nova seção','','text',70)}${btn('sectionCreate','Criar seção')}</section></div>
+ <section><h2>Nova página</h2><textarea id="note" rows="4" maxlength="1000">${esc(a.note)}</textarea>${btn('page','Salvar como nova página','primary')}<p class="hint">Cada envio cria uma nova página na seção selecionada. Edite as páginas no NoteCraft.</p></section>`;
+ }else if(inCatalog()){h+=catalogScreen();
+ }else if(tab==='links'){
+ h+=`<section>${field('title','Nome do material')}${field('url','Endereço HTTPS','','url',2048)}${btn('addlink','＋ Guardar neste perfil','primary')}</section>`;
+ h+=`<section>${field('filter','Pesquisar')}<div id="items"></div></section>`;
+ }else if(tab==='widgets'){h+=galleryView();
+ }else if(tab==='mine'){
+ h+=`<section class="hero"><h2>Área de trabalho</h2><p>Passe o mouse no alto do cartão para mover, redimensionar ou editar.</p><div class="row">${btn('nav:create','＋ Criar cartão','primary')}${btn('import','Importar JSON')}${btn('lock',db.locked?'Desbloquear posições':'Bloquear posições')}</div></section>`;
+ h+=db.widgets.map((w,i)=>`<section><div class="row"><div><h2>${esc(w.title)}</h2><small>${types[w.type]} · ${esc(db.profiles.find(x=>x.id===w.profile)?.name||'Sempre disponível')}${w.pin&&!allowed(w)?' · Oculto neste perfil':''}</small></div>${btn('pin:'+i,w.pin?'Desafixar':'Fixar','primary')}${btn('edit:'+i,'Editar')}${btn('export:'+i,'Exportar')}${btn('del:'+i,'Remover','red')}</div>${w.url?'<p>'+esc(w.url)+'</p>'+btn('visit:'+i,'Abrir no navegador'):''}</section>`).join('')||'<p class="hint">Comece com um relógio, um cronômetro ou uma lista de revisão.</p>';
+ }else h+=editor(editing==null?{type:'lista',title:'Revisão do dia',items:['Ler o capítulo','Fazer exercícios','Anotar dúvidas']}:db.widgets[editing]);
+ main.innerHTML=h;main.scrollTop=0;
+ if(tab==='widgets')paintGallery();if(inCatalog())paintBooks();if(tab==='study')clock();if(tab==='books')reload();if($('#items'))materials();if(tab==='create')preview();
+}
+
+function materials(){
+ const list=p().links;
+ $('#items').innerHTML=list.map((x,i)=>!x.name.toLowerCase().includes(filter)?'':`<div class="item row"><div><b>${esc(x.name)}</b><br><small>${esc(x.path)}</small></div>${btn('material:'+i,'Abrir')}${btn('forget:'+i,'Remover','red')}</div>`).join('')||'<p>Nenhum material encontrado.</p>'
+}
+function editor(w){return `<section><div class="row">${btn('prompt','Copiar pedido para o ChatGPT')}${btn('import','Importar JSON')}${btn('chat','ChatGPT')}</div></section>
+<div class="two"><section>${field('title','Título',w.title,'text',55)}${select('type','Tipo',types,w.type)}${select('color','Cor',Object.fromEntries(Object.keys(palette).map(k=>[k,k])),w.color)}${select('size','Tamanho inicial',{Pequeno:'Pequeno',Médio:'Médio',Grande:'Grande'},w.size||'Médio')}
+<label id="urlBox">Endereço HTTPS<input id="url" maxlength="2048" value="${esc(w.url)}"></label>
+<label id="textBox">Texto<textarea rows="3" id="text" maxlength="1200">${esc(w.text)}</textarea></label>
+<label id="itemsBox">Um item por linha<textarea rows="5" id="lines">${esc(w.items?.join('\n'))}</textarea></label>
+${select('scope','Mostrar na área de trabalho',{'':'Sempre',...Object.fromEntries(db.profiles.map(x=>[x.id,x.name]))},w.profile||'')}</section>
+<div><section><h2>Prévia</h2><div id="preview"></div><p class="hint" id="detail"></p><div class="row">${btn('apply','Salvar e fixar','primary')}${btn('save','Só salvar')}</div></section><small>Widgets usam dados em JSON. Arquivos com scripts ou comandos são recusados.</small></div></div>`}
+function draft(){
+ let type=value('type');return spec({version:1,title:value('title'),type,color:value('color'),size:value('size'),url:['site','atalho','opera'].includes(type)?value('url'):'',text:['site','foco'].includes(type)?'':value('text'),items:value('lines').split('\n').filter(x=>x.trim())})
+}
+function preview(){
+ let t=value('type');$('#urlBox').hidden=!['site','atalho','opera'].includes(t);$('#itemsBox').hidden=t!=='lista';$('#textBox').hidden=['site','foco'].includes(t);
+ $('#detail').textContent=t==='site'?'Ao fixar, o site será aberto em um painel interativo. Alguns sites podem limitar o acesso.':'Você poderá mover e redimensionar este cartão.';
+ try{$('#preview').innerHTML=tile(draft(),true)}catch(e){$('#preview').textContent=e.message}
+}
+const promptText='Gere apenas um arquivo JSON UTF-8 para WindowsOS com version: 1, title de até 55 caracteres, type entre texto, lista, foco, relogio, atalho e site, color entre Violeta, Azul, Verde, Grafite e Vinho, size entre Pequeno, Médio e Grande. Texto opcional em text até 1200 caracteres. Para lista, items com 1 a 30 strings de até 120 caracteres. Apenas site, opera e atalho recebem url HTTPS. Sem outros campos, HTML ou código. Meu pedido é ';
+function reload(){
+ const a=p();books=[];sections=[];
+ $('#book').innerHTML='<option value="">Escolha o caderno</option>';$('#section').innerHTML='<option value="">Escolha a seção</option>';
+ if(a.root)send('list',{kind:'notebook',path:a.root});if(a.book)send('list',{kind:'section',path:a.book})
+}
+function study(action,name=''){
+ const a=p();send('study',{action,name,path:action==='book'?a.root:action==='section'?a.book:a.section,profile:a.id})
+}
+function importData(raw){let w=spec(JSON.parse(raw));editing=null;draw('create');main.innerHTML='<h1>Revisar importação</h1>'+editor(w);preview()}
+function act(action){
+ if(action.startsWith('desk:')){deskAction(action);return}
+ const [k,s]=action.split(':'),i=Number(s),a=p(),w=db.widgets[i],mat=a.links;
+ if(['start','rest','hold','resume','add','stop'].includes(k)){send('timer',{action:k});return}
+ switch(k){
+ case 'level':case 'minutes':focusOption(k,i);break;
+ case 'notifications':send('notifications');break;
+ case 'pin-focus':if(childApp())send('pin-focus');else pinFocus();break;
+ case 'lib':catalogAction(s);break;
+ case 'nav':if(s==='library'&&role==='study')send('app',{page:s});else{editing=null;draw(s)}break;
+ case 'quick':send('quick',{target:s});break;
+ case 'choose-app':send('choose-app',{profile:a.id});break;
+ case 'open-app':if(a.apps?.[i])send('open-app',{path:a.apps[i].path});break;
+ case 'remove-app':a.apps.splice(i,1);save();draw('apps');break;
+ case 'spotify':send('open',{path:a.playlist||'https://open.spotify.com/'});break;
+ case 'chat':send('open',{path:'https://chatgpt.com/'});break;
+ case 'classic':case 'photos':send('native',{action:k});break;
+ case 'prefs':{
+ let f=a.focus,r=+value('rest'),l=value('playlist');
+ if(!Number.isInteger(f)||!Number.isInteger(r)||f<1||f>180||r<1||r>60)throw Error('Foco de 1 a 180 minutos e pausa de 1 a 60.');
+ if(l&&new URL(https(l)).hostname!=='open.spotify.com')throw Error('Use um link de open.spotify.com.');
+ Object.assign(a,{focus:f,rest:r,playlist:l});save();updateContext();clock();toast('Preferências salvas neste perfil.');break}
+ case 'new':case 'rename':{
+ let name=value('newName');if(!name||db.profiles.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw Error('Escolha um nome novo para a matéria.');
+ if(k==='new'){if(timer.time)throw Error('Encerre o foco antes de trocar de perfil.');db.active=db.profiles.push(profile(name))-1;pins()}else a.name=name;
+ save();updateContext();draw();break}
+ case 'folder':case 'import':case 'link':send(k);break;
+ case 'bookCreate':case 'sectionCreate':{
+ let kind=k==='bookCreate'?'book':'section',name=value(kind+'name');if(!name||!(kind==='book'?a.root:a.book))throw Error('Selecione o destino e digite o nome.');
+ study(kind,name);toast('Criando no NoteCraft…');break}
+ case 'cli':case 'launch':study(k);break;
+ case 'page':if(!a.section||!a.note.trim()){draw('books');throw Error('Escolha a seção e escreva sua anotação.')}study('page',a.note);toast('Enviando página…');break;
+ case 'addlink':if(!value('title'))throw Error('Digite o nome do link.');a.links.push({name:value('title'),path:https(value('url'))});save();draw();break;
+ case 'material':send('open',{path:mat[i].path});break;
+ case 'forget':mat.splice(i,1);save();materials();break;
+ case 'visit':send('open',{path:w.url});break;
+ case 'pin':setPinned(w,!w.pin);save();pins();draw();break;
+ case 'edit':editing=i;draw('create');break;
+ case 'del':if(confirm('Remover este cartão?')){db.widgets.splice(i,1);save();pins();draw()}break;
+ case 'lock':db.locked=!db.locked;send('lock',{on:db.locked});save();applyDesk();draw();break;
+ case 'prompt':send('copy',{text:promptText});toast('Pedido copiado. Cole no ChatGPT e complete com a sua ideia.');break;
+ case 'export':send('export',{text:JSON.stringify(portable(w),null,2)});break;
+ case 'save':case 'apply':{
+ let x=draft(),prior=db.widgets[editing];
+ x.id=prior?.id||uid();x.profile=value('scope');setPinned(x,k==='apply',prior);
+ if(prior?.size===x.size)x.bounds=prior.bounds;
+ if(prior&&JSON.stringify(prior.items)===JSON.stringify(x.items))x.done=prior.done||[];
+ if(prior)db.widgets[editing]=x;else db.widgets.push(x);
+ save();pins();editing=null;draw('mine');break}
+ }
+}
+function updateContext(){let a=p();send('timer',{action:'context',minutes:a.focus,rest:a.rest,level:a.level??1,id:a.id,profile:a.name,task:a.task})}
+function handle(m){
+ let a=p(),w=db.widgets.find(x=>x.id===m.id);
+ switch(m.op){
+ case 'init':
+ role=m.role||'widgets';
+ if(m.data)db=JSON.parse(m.data);
+ if(m.page==='test'){role='test';testApp();return}
+ if(childApp()){
+  if(role==='library')initCatalog(false);
+  openArea(m.page==='background'?'library':m.page);break
+ }
+ const normalized=normalizeFocusPins();
+ if(migrateCatalog()||normalized||!m.data)save();
+ if(hasCatalog())send('watch-library');
+ send('lock',{on:!!db.locked});pins();applyDesk();openArea(m.page);send('initialized');break;
+ case 'sync':
+  db.widgets=m.data.widgets;
+  if(role==='study')clock();
+  break;
+ case 'commit':
+  for(let k of m.role==='study'?['profiles','active']:['catalog','access'])db[k]=m.data[k];
+  save();pins();
+  if(tab==='mine')draw();
+  if(m.role==='library'&&desk().items.some(x=>x.id==='reading'))applyDesk();
+  break;
+ case 'pin-focus':pinFocus();break;
+ case 'desk-change':changeDesk(m);break;
+ case 'feed':case 'art':case 'tools':case 'quotes':case 'paste':case 'desk':receiveBoard(m);break;
+ case 'open':openArea(m.page);break;
+ case 'quick':if(['spotify','chat'].includes(m.target))act(m.target);else draw(m.target==='library'?'library':'study');break;
+ case 'level':focusOption('level',m.value);break;
+ case 'clock':timer=m;clock();break;
+ case 'bounds':if(w){w.bounds={x:m.x,y:m.y,w:m.w,h:m.h};save()}break;
+ case 'tile-closed':mounted.delete(m.id);toast('O cartão foi fechado. Desafixe e fixe novamente para reabrir.');break;
+ case 'edit':if(w){editing=db.widgets.indexOf(w);draw('create')}break;
+ case 'tile':mini=m.spec;if(mini.type==='board'){mountDesk(mini.layout);break}document.body.className='mini';main.innerHTML=tile(mini);clock();
+ if(mini.type==='foco')send('focus-ready');
+ if(mini.type==='relogio')setInterval(()=>$('#watch').textContent=new Date().toLocaleTimeString('pt-BR'),1000);break;
+ case 'check':if(w){let set=new Set(w.done||[]);if(!set.delete(m.n))set.add(m.n);w.done=[...set];save()}break;
+ case 'folder':Object.assign(a,{root:m.path,book:'',section:''});save();reload();break;
+ case 'catalog':catalogMessage(m);break;
+ case 'deactivated':$('#edition[open]')?.close();if(document.body.classList.contains('floating'))send('window',{action:'hide'});break;
+ case 'apps-picked':{let target=db.profiles.find(x=>x.id===m.profile);if(!target)break;target.apps??=[];for(let path of m.paths)if(!target.apps.some(x=>x.path.toLowerCase()===path.toLowerCase()))target.apps.push({path,name:path.split('\\').pop().replace(/\.(exe|lnk)$/i,'')});save();if(tab==='apps'&&target.id===p().id)draw('apps');break}
+ case 'list':if(tab==='books'){
+ let b=m.kind==='notebook';if(m.path!==(b?a.root:a.book))return;
+ $(b?'#book':'#section').innerHTML=opt({'':'Escolher…',...Object.fromEntries(m.dirs.map(d=>[d.path,d.name]))},b?a.book:a.section)
+ }break;
+ case 'study':{
+ let target=db.profiles.find(x=>x.id===m.profile);
+ if(target&&m.path){if(m.action==='book')Object.assign(target,{book:m.path,section:''});else if(m.action==='section')target.section=m.path;save();if(tab==='books')reload()}
+ toast(m.text);break}
+ case 'import':importData(m.text);break;
+ case 'error':toast(m.text);break
+ }
+}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b)try{act(b.dataset.a)}catch(x){toast(x.message)}});
+document.addEventListener('input',e=>{
+ let n=e.target.id;if(n==='task'||n==='note'){p()[n]=e.target.value;save();if(n==='note'&&$('#last-note'))$('#last-note').textContent=e.target.value}
+ if(n==='filter'){filter=e.target.value.toLowerCase();materials()}
+ if(tab==='create'&&n!=='profile')preview()
+});
+document.addEventListener('change',e=>{
+ let el=e.target;
+ if(el.id==='tile-level'&&mini)send('level',{value:+el.value});
+ if(el.id==='focusTheme'){p().focusTheme=el.value;save();focusTheme()}
+ if(el.id==='focus')try{focusOption('minutes',+el.value)}catch(x){toast(x.message)}
+ if(el.id==='task')updateContext();
+ if(el.dataset.check!=null&&mini)send('check',{n:+el.dataset.check});
+ if(el.id==='profile'){if(timer.time){el.value=db.active;toast('Encerre a sessão antes de trocar o perfil.');return}
+ db.active=+el.value;save();pins();updateContext();editing=null;draw()}
+ if(el.id==='book'){Object.assign(p(),{book:el.value,section:''});save();reload()}
+ if(el.id==='section'){p().section=el.value;save()}
+});
+function testApp(){
+ try{
+ testMigration();
+ draw('study');$('#newName').value='Inglês';act('new');if(p().name!=='Inglês')throw Error('profile');
+ draw('links');$('#title').value='Aulas';$('#url').value='https://example.org';act('addlink');
+ if(p().links.length!==1||db.profiles[0].links.length)throw Error('links');
+ draw('apps');handle({op:'apps-picked',profile:p().id,paths:['C:\\Apps\\Leitor.exe','C:\\Apps\\LEITOR.exe']});
+ if(p().apps.length!==1||(db.profiles[0].apps||[]).length)throw Error('apps por perfil');
+ act('remove-app:0');if(p().apps.length)throw Error('remover atalho');
+ draw('study');
+ $('#focusTheme').value='light';$('#focusTheme').dispatchEvent(new Event('change',{bubbles:true}));
+ if(!document.body.classList.contains('light-focus')||db.profiles[0].focusTheme)throw Error('tema por perfil');
+ $('#focusTheme').value='dark';$('#focusTheme').dispatchEvent(new Event('change',{bubbles:true}));
+ act('minutes:50');act('level:2');
+ if(p().level!==2||$('#time').textContent!=='50:00'||db.profiles[0].focus!==25)throw Error('preferências por perfil');
+ $('#focus').value=181;
+ let invalid=false;try{focusOption('minutes',181)}catch{invalid=true}
+ if(!invalid||p().focus!==50||$('#focus').value!=='')throw Error('duração inválida');
+ act('start');
+ const active={op:'clock',time:'49:50',total:3000,status:'Foco',level:2};
+ handle(active);
+ if(!$('#profile').disabled||!$('#duration').hidden||!$('[data-a=hold]'))throw Error('início');
+ act('hold');handle({...active,paused:true,status:'Pausado'});
+ act('add');handle({...active,paused:true,time:'54:50',total:3300,status:'Pausado'});
+ if($('#time').textContent!=='54:50'||!$('[data-a=resume]'))throw Error('pausa');
+ act('resume');act('stop');handle({op:'clock',status:'Pronto para começar'});
+ if($('#profile').disabled||$('#duration').hidden||!$('[data-a=start]'))throw Error('fim');
+ draw('books');testCatalog();
+ importData('{"version":1,"type":"lista","title":"Revisão","items":["A","B"]}');
+ act('save');if(db.widgets.length!==1||db.widgets[0].pin)throw Error('import');
+ for(let bad of [{url:'javascript:alert(1)'},{url:'file:///C:/a'},{url:'https://x.org',script:'bad'}]){
+ let refused=false;try{spec({version:1,type:'site',title:'Test',...bad})}catch{refused=true}if(!refused)throw Error('url')}
+ for(let type in types)tile(spec({version:1,type,title:'Test',items:['A'],url:['site','atalho','opera'].includes(type)?'https://example.org':''}),true);
+ act('pin:0');
+ editing=null;
+ pinFocus();pins();pinFocus();
+ if(db.widgets.filter(w=>w.pin&&w.type==='foco').length!==1)throw Error('fixar foco');
+ p().task='Revisar o capítulo 3 e fazer os exercícios';p().note='Retomar a leitura na página 42.';
+ p().level=1;updateContext();
+ toast('');send('tested',{text:'OK'})
+ }catch(e){send('tested',{text:e.stack})}
+}
+bridge.addEventListener('message',e=>{try{handle(e.data)}catch(x){toast(x.message);if(e.data.page==='test')send('tested',{text:x.stack})}});
+send('ready')
+</script></html>

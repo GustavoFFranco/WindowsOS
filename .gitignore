@@ -1,0 +1,16 @@
+/target/
+/local/
+/.locks/
+/dist/
+**/__pycache__/
+*.pyc
+*.exe
+*.msi
+*.dll
+*.zip
+*.log
+.env
+.env.*
+*.pfx
+*.pem
+*.key
